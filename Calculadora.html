@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Conversor Imperial → SI</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0a0f;
+        --surface: #13131a;
+        --surface2: #1c1c26;
+        --border: #2a2a3a;
+        --accent: #c8a96e;
+        --accent2: #7eb8c8;
+        --accent3: #c87e9a;
+        --text: #e8e4d8;
+        --muted: #6e6e88;
+        --success: #7ec8a0;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "DM Mono", monospace;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(200, 169, 110, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(200, 169, 110, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        top: -200px;
+        right: -200px;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(
+          circle,
+          rgba(126, 184, 200, 0.07) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .container {
+        position: relative;
+        z-index: 1;
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 56px;
+      }
+
+      .eyebrow {
+        font-size: 10px;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 16px;
+        opacity: 0;
+        animation: fadeUp 0.6s ease forwards;
+      }
+
+      h1 {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(36px, 6vw, 64px);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: var(--text);
+        opacity: 0;
+        animation: fadeUp 0.6s ease 0.1s forwards;
+      }
+
+      h1 span {
+        color: var(--accent);
+        font-style: italic;
+      }
+
+      .subtitle {
+        margin-top: 14px;
+        font-size: 12px;
+        color: var(--muted);
+        letter-spacing: 0.15em;
+        opacity: 0;
+        animation: fadeUp 0.6s ease 0.2s forwards;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 4px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 4px;
+        margin-bottom: 32px;
+        opacity: 0;
+        animation: fadeUp 0.6s ease 0.3s forwards;
+      }
+
+      .tab {
+        flex: 1;
+        padding: 10px 8px;
+        border: none;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--muted);
+        font-family: "DM Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        white-space: nowrap;
+      }
+
+      .tab:hover {
+        color: var(--text);
+      }
+
+      .tab.active {
+        background: var(--surface2);
+        color: var(--accent);
+        box-shadow: 0 0 0 1px var(--border);
+      }
+
+      .tab .tab-icon {
+        display: block;
+        font-size: 18px;
+        margin-bottom: 3px;
+      }
+
+      .panel {
+        display: none;
+        opacity: 0;
+        animation: fadeIn 0.35s ease forwards;
+      }
+      .panel.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+        }
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 36px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--accent),
+          transparent
+        );
+        opacity: 0.5;
+      }
+
+      .card-label {
+        font-size: 10px;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .unit-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 8px;
+        margin-bottom: 28px;
+      }
+
+      .unit-btn {
+        padding: 12px 10px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface2);
+        color: var(--muted);
+        font-family: "DM Mono", monospace;
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: left;
+      }
+
+      .unit-btn:hover {
+        border-color: var(--accent);
+        color: var(--text);
+        transform: translateY(-1px);
+      }
+
+      .unit-btn.selected {
+        border-color: var(--accent);
+        background: rgba(200, 169, 110, 0.08);
+        color: var(--accent);
+      }
+
+      .unit-btn .unit-name {
+        font-weight: 500;
+        display: block;
+        margin-bottom: 2px;
+      }
+      .unit-btn .unit-symbol {
+        font-size: 18px;
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 16px;
+        align-items: end;
+        margin-bottom: 28px;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .input-group label {
+        font-size: 10px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .input-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 20px;
+        color: var(--text);
+        font-family: "Playfair Display", serif;
+        font-size: 28px;
+        font-weight: 700;
+        width: 100%;
+        transition: all 0.2s;
+        outline: none;
+      }
+
+      .input-box:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(200, 169, 110, 0.1);
+      }
+
+      .input-box.result-box {
+        color: var(--accent);
+        cursor: default;
+        border-color: rgba(200, 169, 110, 0.3);
+      }
+
+      .unit-tag {
+        font-family: "DM Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 6px;
+        letter-spacing: 0.1em;
+      }
+
+      .arrow-col {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 20px;
+      }
+
+      .arrow-icon {
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent);
+        font-size: 16px;
+        user-select: none;
+      }
+
+      .formula-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 20px;
+        font-family: "DM Mono", monospace;
+      }
+
+      .formula-chip span {
+        color: var(--accent2);
+      }
+
+      .result-card {
+        background: linear-gradient(
+          135deg,
+          rgba(200, 169, 110, 0.06),
+          rgba(126, 184, 200, 0.04)
+        );
+        border: 1px solid rgba(200, 169, 110, 0.25);
+        border-radius: 16px;
+        padding: 24px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 80px;
+      }
+
+      .result-main {
+        font-family: "Playfair Display", serif;
+        font-size: 42px;
+        font-weight: 900;
+        color: var(--accent);
+        line-height: 1;
+        transition: all 0.3s ease;
+      }
+
+      .result-unit {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 4px;
+        letter-spacing: 0.1em;
+      }
+
+      .result-from {
+        text-align: right;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .result-eq {
+        font-size: 22px;
+        color: var(--text);
+        opacity: 0.4;
+        font-family: "Playfair Display", serif;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .pulse {
+        animation: pulse 0.3s ease;
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.04);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .ref-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 32px;
+      }
+
+      .ref-card {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        font-size: 11px;
+      }
+
+      .ref-card h4 {
+        font-family: "Playfair Display", serif;
+        font-size: 14px;
+        color: var(--accent);
+        margin-bottom: 10px;
+        font-style: italic;
+      }
+
+      .ref-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--border);
+        color: var(--muted);
+      }
+      .ref-row:last-child {
+        border-bottom: none;
+      }
+      .ref-row strong {
+        color: var(--text);
+        font-weight: 400;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 48px;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        color: var(--muted);
+        opacity: 0;
+        animation: fadeUp 0.6s ease 0.5s forwards;
+      }
+
+      @media (max-width: 600px) {
+        .input-row {
+          grid-template-columns: 1fr;
+        }
+        .arrow-col {
+          transform: rotate(90deg);
+        }
+        .ref-grid {
+          grid-template-columns: 1fr;
+        }
+        .unit-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <p class="eyebrow">Sistema de Unidades</p>
+        <h1>Imperial <span>→</span> SI</h1>
+        <p class="subtitle">
+          Conversor de Grandezas Físicas · Unidades Internacionais
+        </p>
+      </header>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('comprimento')">
+          <span class="tab-icon">📏</span>Comprimento
+        </button>
+        <button class="tab" onclick="switchTab('area')">
+          <span class="tab-icon">⬛</span>Área
+        </button>
+        <button class="tab" onclick="switchTab('massa')">
+          <span class="tab-icon">⚖️</span>Massa
+        </button>
+      </div>
+
+     
+      <div class="panel active" id="panel-comprimento">
+        <div class="card">
+          <div class="card-label">Selecione a unidade imperial</div>
+          <div class="unit-grid" id="units-comprimento"></div>
+          <div class="formula-chip" id="formula-comprimento">
+            Selecione uma unidade acima
+          </div>
+          <div class="result-card">
+            <div>
+              <div class="result-main" id="result-comprimento">—</div>
+              <div class="result-unit" id="result-unit-comprimento"></div>
+            </div>
+            <div class="result-eq">=</div>
+            <div class="result-from" id="result-from-comprimento">
+              Insira um valor
+            </div>
+          </div>
+          <div class="input-row" style="margin-top: 24px; margin-bottom: 0">
+            <div class="input-group">
+              <label>Valor Imperial</label>
+              <input
+                class="input-box"
+                type="number"
+                id="input-comprimento"
+                placeholder="0"
+                oninput="convert('comprimento')"
+                step="any"
+              />
+              <div class="unit-tag" id="input-tag-comprimento">—</div>
+            </div>
+            <div class="arrow-col"><div class="arrow-icon">→</div></div>
+            <div class="input-group">
+              <label>Resultado SI</label>
+              <input
+                class="input-box result-box"
+                type="text"
+                id="output-comprimento"
+                placeholder="—"
+                readonly
+              />
+              <div class="unit-tag" id="output-tag-comprimento">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+  
+      <div class="panel" id="panel-area">
+        <div class="card">
+          <div class="card-label">Selecione a unidade imperial</div>
+          <div class="unit-grid" id="units-area"></div>
+          <div class="formula-chip" id="formula-area">
+            Selecione uma unidade acima
+          </div>
+          <div class="result-card">
+            <div>
+              <div class="result-main" id="result-area">—</div>
+              <div class="result-unit" id="result-unit-area"></div>
+            </div>
+            <div class="result-eq">=</div>
+            <div class="result-from" id="result-from-area">Insira um valor</div>
+          </div>
+          <div class="input-row" style="margin-top: 24px; margin-bottom: 0">
+            <div class="input-group">
+              <label>Valor Imperial</label>
+              <input
+                class="input-box"
+                type="number"
+                id="input-area"
+                placeholder="0"
+                oninput="convert('area')"
+                step="any"
+              />
+              <div class="unit-tag" id="input-tag-area">—</div>
+            </div>
+            <div class="arrow-col"><div class="arrow-icon">→</div></div>
+            <div class="input-group">
+              <label>Resultado SI</label>
+              <input
+                class="input-box result-box"
+                type="text"
+                id="output-area"
+                placeholder="—"
+                readonly
+              />
+              <div class="unit-tag" id="output-tag-area">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+  
+      <div class="panel" id="panel-massa">
+        <div class="card">
+          <div class="card-label">Selecione a unidade imperial</div>
+          <div class="unit-grid" id="units-massa"></div>
+          <div class="formula-chip" id="formula-massa">
+            Selecione uma unidade acima
+          </div>
+          <div class="result-card">
+            <div>
+              <div class="result-main" id="result-massa">—</div>
+              <div class="result-unit" id="result-unit-massa"></div>
+            </div>
+            <div class="result-eq">=</div>
+            <div class="result-from" id="result-from-massa">
+              Insira um valor
+            </div>
+          </div>
+          <div class="input-row" style="margin-top: 24px; margin-bottom: 0">
+            <div class="input-group">
+              <label>Valor Imperial</label>
+              <input
+                class="input-box"
+                type="number"
+                id="input-massa"
+                placeholder="0"
+                oninput="convert('massa')"
+                step="any"
+              />
+              <div class="unit-tag" id="input-tag-massa">—</div>
+            </div>
+            <div class="arrow-col"><div class="arrow-icon">→</div></div>
+            <div class="input-group">
+              <label>Resultado SI</label>
+              <input
+                class="input-box result-box"
+                type="text"
+                id="output-massa"
+                placeholder="—"
+                readonly
+              />
+              <div class="unit-tag" id="output-tag-massa">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div
+        class="ref-grid"
+        style="opacity: 0; animation: fadeUp 0.6s ease 0.4s forwards"
+      >
+        <div class="ref-card">
+          <h4>Comprimento</h4>
+          <div class="ref-row">
+            <strong>1 polegada (in)</strong><span>= 0,0254 m</span>
+          </div>
+          <div class="ref-row">
+            <strong>1 pé (ft)</strong><span>= 0,3048 m</span>
+          </div>
+          <div class="ref-row">
+            <strong>1 jarda (yd)</strong><span>= 0,9144 m</span>
+          </div>
+          <div class="ref-row">
+            <strong>1 milha (mi)</strong><span>= 1.609,344 m</span>
+          </div>
+        </div>
+        <div class="ref-card">
+          <h4>Área</h4>
+          <div class="ref-row">
+            <strong>1 pol² (in²)</strong><span>= 0,000645 m²</span>
+          </div>
+          <div class="ref-row">
+            <strong>1 pé² (ft²)</strong><span>= 0,0929 m²</span>
+          </div>
+          <div class="ref-row">
+            <strong>1 jarda² (yd²)</strong><span>= 0,8361 m²</span>
+          </div>
+          <div class="ref-row">
+            <strong>1 acre (ac)</strong><span>= 4.046,86 m²</span>
+          </div>
+          <div class="ref-row">
+            <strong>1 milha² (mi²)</strong><span>= 2.589.988 m²</span>
+          </div>
+        </div>
+        <div class="ref-card">
+          <h4>Massa (Peso)</h4>
+          <div class="ref-row">
+            <strong>1 onça (oz)</strong><span>= 0,02835 kg</span>
+          </div>
+          <div class="ref-row">
+            <strong>1 libra (lb)</strong><span>= 0,4536 kg</span>
+          </div>
+          <div class="ref-row">
+            <strong>1 tonelada  (ton)</strong><span>= 1000 kg</span>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        IMPERIAL → SI · Sistema Internacional de Unidades · Conversor
+        Educacional
+      </footer>
+    </div>
+
+    <script>
+      
+
+      const DATA = {
+        comprimento: {
+          units: [
+            {
+              id: "inch",
+              symbol: "in",
+              name: "Polegada (in)",
+              factor: 0.0254,
+              siUnit: "m",
+              formula: "× 0,0254",
+            },
+            {
+              id: "foot",
+              symbol: "ft",
+              name: "Pé (ft)",
+              factor: 0.3048,
+              siUnit: "m",
+              formula: "× 0,3048",
+            },
+            {
+              id: "yard",
+              symbol: "yd",
+              name: "Jarda (yd)",
+              factor: 0.9144,
+              siUnit: "m",
+              formula: "× 0,9144",
+            },
+            {
+              id: "mile",
+              symbol: "mi",
+              name: "Milha (mi)",
+              factor: 1609.344,
+              siUnit: "m",
+              formula: "× 1.609,344",
+            },
+          ],
+        },
+        area: {
+          units: [
+            {
+              id: "sqinch",
+              symbol: "in²",
+              name: "Pol² (in²)",
+              factor: 0.00064516,
+              siUnit: "m²",
+              formula: "× 0,000645",
+            },
+            {
+              id: "sqfoot",
+              symbol: "ft²",
+              name: "Pé² (ft²)",
+              factor: 0.09290304,
+              siUnit: "m²",
+              formula: "× 0,0929",
+            },
+            {
+              id: "sqyard",
+              symbol: "yd²",
+              name: "Jarda² (yd²)",
+              factor: 0.83612736,
+              siUnit: "m²",
+              formula: "× 0,8361",
+            },
+            {
+              id: "acre",
+              symbol: "ac",
+              name: "Acre (ac)",
+              factor: 4046.856422,
+              siUnit: "m²",
+              formula: "× 4.046,856",
+            },
+            {
+              id: "sqmile",
+              symbol: "mi²",
+              name: "Milha² (mi²)",
+              factor: 2589988.11,
+              siUnit: "m²",
+              formula: "× 2.589.988",
+            },
+          ],
+        },
+        massa: {
+          units: [
+            {
+              id: "ounce",
+              symbol: "oz",
+              name: "Onça (oz)",
+              factor: 0.0283495,
+              siUnit: "kg",
+              formula: "× 0,02835",
+            },
+            {
+              id: "pound",
+              symbol: "lb",
+              name: "Libra (lb)",
+              factor: 0.453592,
+              siUnit: "kg",
+              formula: "× 0,4536",
+            },
+            {
+              id: "ton",
+              symbol: "ton",
+              name: "Ton.  (ton)",
+              factor: 1000,
+              siUnit: "kg",
+              formula: "× 1000",
+            },
+          ],
+        },
+      };
+
+      const selected = { comprimento: null, area: null, massa: null };
+
+      function buildUnits() {
+        Object.keys(DATA).forEach((cat) => {
+          const grid = document.getElementById("units-" + cat);
+          DATA[cat].units.forEach((u) => {
+            const btn = document.createElement("button");
+            btn.className = "unit-btn";
+            btn.id = "btn-" + cat + "-" + u.id;
+            btn.innerHTML = `<span class="unit-symbol">${u.symbol}</span><span class="unit-name">${u.name}</span>`;
+            btn.onclick = () => selectUnit(cat, u.id);
+            grid.appendChild(btn);
+          });
+        });
+      }
+
+      function selectUnit(cat, id) {
+        selected[cat] = id;
+        DATA[cat].units.forEach((u) => {
+          document
+            .getElementById("btn-" + cat + "-" + u.id)
+            .classList.toggle("selected", u.id === id);
+        });
+        const unit = DATA[cat].units.find((u) => u.id === id);
+        document.getElementById("formula-" + cat).innerHTML =
+          `<span>Fórmula:</span> valor em ${unit.name} ${unit.formula} = resultado em ${unit.siUnit}`;
+        document.getElementById("input-tag-" + cat).textContent = unit.name;
+        document.getElementById("output-tag-" + cat).textContent =
+          (cat === "area"
+            ? "metro quadrado"
+            : cat === "massa"
+              ? "quilograma"
+              : "metro") +
+          " (" +
+          unit.siUnit +
+          ")";
+        convert(cat);
+      }
+
+      function formatSI(value) {
+        if (Math.abs(value) >= 1e6) {
+          return value.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+        } else if (Math.abs(value) >= 1 || value === 0) {
+          return value.toLocaleString("pt-BR", { maximumFractionDigits: 6 });
+        } else {
+          return value.toLocaleString("pt-BR", { maximumFractionDigits: 8 });
+        }
+      }
+
+      function convert(cat) {
+        const id = selected[cat];
+        if (!id) return;
+        const unit = DATA[cat].units.find((u) => u.id === id);
+        const inputEl = document.getElementById("input-" + cat);
+        const input = parseFloat(inputEl.value);
+
+        if (isNaN(input) || inputEl.value === "") {
+          document.getElementById("result-" + cat).textContent = "—";
+          document.getElementById("result-unit-" + cat).textContent = "";
+          document.getElementById("result-from-" + cat).textContent =
+            "Insira um valor";
+          document.getElementById("output-" + cat).value = "";
+          return;
+        }
+
+        const result = input * unit.factor;
+        const display = formatSI(result);
+
+        const resultEl = document.getElementById("result-" + cat);
+        resultEl.textContent = display;
+        resultEl.classList.remove("pulse");
+        void resultEl.offsetWidth;
+        resultEl.classList.add("pulse");
+
+        document.getElementById("result-unit-" + cat).textContent = unit.siUnit;
+        document.getElementById("result-from-" + cat).textContent =
+          `${input.toLocaleString("pt-BR")} ${unit.name}`;
+        document.getElementById("output-" + cat).value =
+          display + " " + unit.siUnit;
+      }
+
+      function switchTab(cat) {
+        const cats = ["comprimento", "area", "massa"];
+        document.querySelectorAll(".tab").forEach((t, i) => {
+          t.classList.toggle("active", cats[i] === cat);
+        });
+        document
+          .querySelectorAll(".panel")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById("panel-" + cat).classList.add("active");
+      }
+
+      buildUnits();
+    </script>
+  </body>
+</html>
